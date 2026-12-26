@@ -1,0 +1,89 @@
+[data-slot=wordmark-box]{max-width:min(100%,clamp(270px,31vw,480px));color:var(--kit-text-base,inherit);isolation:isolate}
+[data-slot=wordmark-box]>:not(.tc-eyes,.tc-etch),svg[viewBox="0 0 234 42"]>*{opacity:0!important;pointer-events:none!important}
+[data-slot=wordmark-box]::before,[data-slot=wordmark-box]::after,svg[viewBox="0 0 234 42"]{background:currentColor;mask:url(./lower.svg) center/contain no-repeat!important}
+[data-slot=wordmark-box]::before,[data-slot=wordmark-box]::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.1}
+[data-slot=wordmark-box]::after{background:linear-gradient(110deg,transparent 43%,currentColor 50%,transparent 57%) 100% 0/300% 100% no-repeat;opacity:.13;animation:tc-shine 12s ease-in-out infinite}
+@keyframes tc-shine{0%,78%{background-position:100% 0}96%,100%{background-position:0 0}}
+.tc-eyes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.tc-eyes.awake{opacity:.8}
+[data-slot=wordmark-box]>.tc-eyes svg{display:block;background:none!important;mask:none!important;overflow:hidden!important}
+[data-slot=wordmark-box]>.tc-eyes svg>*{opacity:1!important}
+[data-slot=wordmark-box]>:not(.tc-eyes,.tc-etch){visibility:hidden!important}
+.tc-eyes rect{transform-origin:center;transform-box:fill-box;animation:tc-blink 5s infinite}
+@keyframes tc-blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+[data-component=logo-mark],[data-component=logo-splash]{background:url(./tulipcode.png) center/contain no-repeat}
+[data-component=logo-mark] path,[data-component=logo-splash] path,.oc-toolbar .oc-toolbar-brand{display:none!important}
+.oc-account-pill[data-provider]::before{content:"";width:16px;height:16px;flex:none;border-radius:4px;background:center/contain no-repeat}
+.oc-account-pill[data-provider=qoder]::before{background-image:url(./qoder.svg)}
+.oc-account-pill[data-provider=freebuff]::before{background-image:url(./freebuff.png)}
+.oc-account-pill[data-provider] .oc-account-dot{order:5;width:6px;height:6px;margin-left:2px}
+dialog.oc-appearance{width:min(910px,96vw);height:min(720px,92dvh);border-radius:18px;box-shadow:0 30px 100px #0006;--line:color-mix(in srgb,var(--kit-text-base) 11%,transparent);--soft:color-mix(in srgb,var(--kit-text-base) 4%,transparent)}
+dialog.oc-appearance::backdrop{background:#05060885;backdrop-filter:blur(6px)}
+.oc-appearance .oc-appearance-header{padding:24px 28px 14px;align-items:flex-start}
+.oc-appearance .oc-appearance-header h2{font-size:23px;letter-spacing:-.65px;font-weight:600;margin:4px 0}
+.oc-appearance .oc-appearance-header p{display:none}
+.oc-appearance .oc-eyebrow{text-transform:none!important;letter-spacing:.6px;font-size:10px;color:var(--kit-text-muted)}
+.tc-tabs{display:flex;gap:24px;padding:0 28px;border-bottom:1px solid var(--line);flex:none;overflow:auto}
+.tc-tabs button{font-weight:500;white-space:nowrap;font-size:13px;cursor:pointer;color:var(--kit-text-muted);padding:10px 0 12px;border-bottom:2px solid transparent}
+.tc-tabs button[aria-pressed=true]{color:var(--kit-text-base);border-color:var(--kit-accent)}
+.tc-tabs button:hover{color:var(--kit-text-base)}
+.oc-appearance .oc-appearance-tools{padding:18px 28px 14px;gap:12px}
+.oc-appearance .oc-appearance-tools input{border-radius:9px;background:var(--soft);border:1px solid var(--line);height:34px}
+.oc-appearance .oc-appearance-body{padding:6px 28px 22px;flex:1;overflow:auto;scrollbar-width:thin}
+.oc-appearance .oc-theme-grid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:16px}
+.oc-appearance .oc-theme-card{border:1px solid var(--line);padding:6px;gap:0;border-radius:13px;background:var(--soft);max-width:280px;transition:border-color .18s,background .18s}
+.oc-appearance .oc-theme-card:hover{border-color:var(--kit-text-muted)}
+.oc-appearance .oc-theme-card[aria-pressed=true]{border-color:var(--kit-accent);background:color-mix(in srgb,var(--kit-accent) 10%,transparent)}
+.oc-appearance .oc-theme-card .oc-theme-preview{outline:none;border-radius:8px;width:100%;aspect-ratio:1.82}
+.oc-appearance .oc-theme-caption{padding:10px 6px 5px}
+.oc-appearance .oc-appearance-footer{padding:15px 28px;border-top:1px solid var(--line)}
+.oc-appearance:not([data-panel=themes]) :is(.oc-theme-grid,.oc-theme-empty,.oc-appearance-tools),.oc-appearance:not([data-panel=custom]) .oc-custom-cards-grid,.oc-appearance:not([data-panel=effects]) .oc-effects-controls{display:none!important}
+.oc-appearance .oc-custom-cards-grid{grid-template-columns:1fr;gap:18px;margin-top:18px}
+.oc-appearance .oc-custom-bg-controls,.oc-appearance .oc-effects-controls{background:var(--soft);border:1px solid var(--line);padding:22px;gap:18px;border-radius:14px}
+.oc-appearance .oc-effects-controls{display:flex;flex-direction:column;align-items:stretch;margin:18px 0}
+.oc-appearance .oc-effects-controls label{display:flex;align-items:center;gap:10px;font-size:14px}
+.oc-appearance .oc-custom-bg-heading strong{font-size:15px}
+.oc-appearance .oc-custom-bg-row{flex-wrap:wrap;gap:12px}
+@media(max-width:620px){.tc-tabs{gap:14px;padding:0 14px}.tc-tabs button{font-size:11px}.oc-appearance .oc-appearance-body{padding:5px 14px 15px}.oc-appearance .oc-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){[data-slot=wordmark-box]::after,.tc-eyes{display:none}}
+
+.oc-appearance[data-panel=custom]{height:min(540px,92dvh)}
+.oc-appearance[data-panel=effects]{height:min(590px,92dvh)}
+.oc-appearance[data-panel=effects] .oc-effects-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}
+.oc-appearance .oc-effects-hint{grid-column:1/-1}
+.oc-effects-hint:empty{display:none}
+.tc-test{grid-column:1/-1;position:relative;display:grid;place-content:center;overflow:hidden;height:clamp(120px,20vh,200px);background:radial-gradient(circle,var(--line) 1px,transparent 1.3px) center/14px 14px;border:1px solid var(--line);border-radius:10px;color:var(--kit-text-muted);font-size:13px}
+.tc-test span{pointer-events:none;transition:opacity .2s}
+.tc-test:hover span{opacity:.22}
+.tc-test:before{pointer-events:none;content:"";position:absolute;inset:0;background:radial-gradient(circle 95px at var(--x) var(--y),color-mix(in srgb,var(--kit-accent) 11%,transparent),transparent);opacity:0}
+.tc-test:hover:before{opacity:1}
+@media(max-width:600px){.oc-appearance[data-panel=effects] .oc-effects-controls{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tc-test:before{display:none}}
+
+/* Use the generated application mark at actual UI sizes on both themes. */
+header[data-slot=titlebar-v2]::before,
+.desktop-app-menu-heading::before,
+.oc-appearance .oc-eyebrow::before,
+.settings-about-version-line::before {
+ content:"";
+ display:inline-block;
+ background:url("./tulipcode-mark.png") center / contain no-repeat;
+ flex:none;
+ width:18px;
+ height:18px;
+ align-self:center;
+ vertical-align:middle;
+ margin-inline-end:7px;
+ pointer-events:none;
+}
+header[data-slot=titlebar-v2]::before {
+ width:23px;
+ height:23px;
+ margin-inline:5px 3px;
+}
+.settings-about-version-line::before {width:32px;height:32px}
+.oc-appearance .oc-eyebrow::before {width:16px;height:16px;margin-block:-2px 0}
+@media(max-width:700px){header[data-slot=titlebar-v2]::before{display:none}}
+
+
+

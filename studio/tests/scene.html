@@ -1,0 +1,34 @@
+<!doctype html><html data-arcode-appearance="dark"><meta charset=utf-8>
+<link rel="stylesheet" href="tulip.css"><link rel="stylesheet" href="fracture.css">
+<style>
+:root {color-scheme:dark;--kit-text-base:#ebeef1;--kit-border-base:#49494c}
+body{background:#111214;margin:0;font:13px Segoe UI, sans-serif;color:var(--kit-text-base);overflow:hidden}
+[data-arcode-appearance=light] body {background:#fafafa;--kit-text-base:#24262c;color-scheme:light}
+main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px}
+[data-slot=wordmark-box]{position:relative;aspect-ratio:234/42;width:80%;max-width:min(77vw,450px)}
+.oc-autojb-pill-group{height:31px;display:flex;align-items:center;border:1px solid #44474c;border-radius:8px;background:#212225}
+button{background:transparent;border:0;color:#b6b8be;font:600 13px Segoe UI;display:flex;align-items:center;gap:10px;padding:0 10px;cursor:pointer;height:100%}
+.oc-autojb-switch{display:flex;align-items:center;width:29px;height:15px;background:#414447;border-radius:12px}
+.oc-autojb-thumb{width:11px;height:11px;margin-left:2px;background:#b8bec0;border-radius:50%}
+[data-enabled=true] .oc-autojb-switch{background:#235c46}
+[data-enabled=true] button{color:#82edb0}
+[data-enabled=true] .oc-autojb-thumb{transform:translateX(14px);background:#86ffbc}
+</style>
+<body>
+<main>
+<div data-slot="wordmark-box"></div>
+<div class="oc-autojb-pill-group" data-enabled="false">
+<button class="oc-autojb-main" aria-pressed="false" disabled><span class="whitespace-nowrap">Auto JB</span><span class="oc-autojb-switch"><span class="oc-autojb-thumb"></span></span></button></div>
+</main>
+<script>
+const ctrl=document.querySelector('button')
+function commit(value){
+ ctrl.parentElement.dataset.enabled=String(value)
+ ctrl.setAttribute('aria-pressed',String(value))
+ ctrl.disabled=false
+}
+ctrl.onclick=()=>{ ctrl.disabled=true;queueMicrotask(()=>commit(ctrl.getAttribute('aria-pressed')!=='true')) }
+commit(location.search==='?on')
+</script>
+<script src="studio.js"></script><script src="guardian.js"></script><script src="fracture.js"></script>
+</body></html>

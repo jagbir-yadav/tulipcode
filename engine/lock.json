@@ -1,0 +1,13 @@
+{
+  "name": "arcode-opensource",
+  "commit": "4a002f8231fbd83c5027d488c0b409bbcae02bc0",
+  "archive": "arcode-opensource-2027.2.21.21-v2-beta-win-x64.zip",
+  "sha256": "4cff0810073df4e4aba0363a36c364e4e696f07d02c9850fb6e761185910f82a",
+  "engineSha256": "f2eb80cc02b62aedba55bad0cebd381dcf241080746ff4f89bb368066f868e14",
+  "chunks": {
+    "main": "main-CfpkwrXc.js",
+    "network": "arcode-egress-dialog-BRkM74HX.js",
+    "timeline": "route-CAvLsT-L.js",
+    "usage": "dialog-Dy6qncqG.js"
+  }
+}

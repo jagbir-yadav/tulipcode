@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-color-scheme="dark" data-arcode-appearance="dark">
+<meta charset="utf-8">
+<title>Reply fixture</title>
+<link rel="stylesheet" href="assets/main-DDjVURoH.css">
+<link rel="stylesheet" href="tulip.css">
+<link rel="stylesheet" href="replies.css">
+<link rel="stylesheet" href="agent.css">
+<style>
+  body {margin:0;font:13px var(--font-family-sans);background:var(--kit-bg-base);color:var(--kit-text-base)}
+  main {width:min(720px,100% - 44px); margin:28px auto}
+  .prompt {width:fit-content;max-width:80%;margin:0 0 32px auto;padding:9px 15px;border-radius:13px;background:var(--kit-bg-layer-01);font-size:14px}
+  button {cursor:pointer}
+  dialog {margin:auto}
+</style>
+<body>
+ <main data-timeline=next>
+  <div class=prompt data-component=user-message>How can I keep the editor responsive while a file saves?</div>
+  <div data-component=session-turn>
+   <div data-slot=session-turn-message-container class=w-full>
+    <div data-slot=session-turn-assistant-content>
+     <div data-component=text-part data-timeline-part-id=test>
+      <div data-slot=text-part-body>
+       <div data-component=markdown dir=auto>
+        <div data-markdown-block><h2>Keep typing while the file saves</h2></div>
+        <div data-markdown-block><p>Update the editor on every keystroke. Wait for a <strong>300 ms pause</strong> before writing to disk, so a burst of edits results in one save.</p></div>
+        <div data-markdown-block><div data-component=markdown-code>
+         <pre class=highlights><code><span style="color:#cc99cc">let</span> timer
+<span style="color:#cc99cc">function</span> <span style="color:#94bdeb">onEdit</span>(text) {
+  clearTimeout(timer)
+  timer = setTimeout(() =&gt; save(text), <span style="color:#dea978">300</span>)
+}</code></pre><div data-slot=markdown-code-toolbar><button id=copy>Copy</button></div>
+        </div></div>
+        <div data-markdown-block><p>Two details matter when you wire this into the editor.</p><ul>
+          <li>Call <code>onEdit</code> from the input handler.</li>
+          <li>Flush any pending save before closing the file.</li>
+        </ul></div>
+        <div data-markdown-block><blockquote><p>Keep the timer local to each editor so one tab can’t cancel another tab’s save.</p></blockquote></div>
+       </div>
+      </div>
+      <div data-slot=text-part-copy-wrapper data-keep-copy-visible><button id=answer>Copy response</button></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </main>
+ <dialog class="oc-appearance">
+  <header class=oc-appearance-header><div><span class=oc-eyebrow>tulipcode</span><h2>Appearance</h2></div></header>
+  <div class=oc-appearance-tools><input type=search></div>
+  <div class=oc-appearance-body><section class=oc-effects-controls></section></div>
+  <footer class=oc-appearance-footer><span></span><button class=oc-done>Done</button></footer>
+ </dialog>
+ <script src="studio.js"></script>
+ <script src="agent.js"></script>
+ <script>
+  copy.onclick=()=>window.copied=document.querySelector('pre code').textContent
+  answer.onclick=()=>window.copied=document.querySelector('[data-component=markdown]').textContent
+ </script>
+</body>
+</html>

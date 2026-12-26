@@ -1,0 +1,59 @@
+name: Package Windows
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (X.Y.Z)
+        required: true
+      channel:
+        type: choice
+        options: [beta, stable]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      CHANNEL: ${{ inputs.channel }}
+      PUBLIC_KEY: ${{ vars.TULIP_RELEASE_PUBLIC_KEY }}
+      ORIGIN: ${{ vars.TULIP_ORIGIN }}
+      RUNTIME_URL: ${{ vars.TULIP_RUNTIME_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - shell: pwsh
+        run: |
+          if (!$env:PUBLIC_KEY -or !$env:ORIGIN -or !$env:RUNTIME_URL.StartsWith('https://')) { throw 'Set the release variables in README first' }
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+          if (!(Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) { choco install innosetup -y --no-progress }
+          Set-Content release.pub $env:PUBLIC_KEY -Encoding utf8NoBOM
+          Invoke-WebRequest -Uri $env:RUNTIME_URL -OutFile runtime.zip
+          python -m pip install playwright
+          python -m playwright install chromium
+      - shell: pwsh
+        run: |
+          python scripts/build.py --archive runtime.zip --public-key release.pub --version $env:VERSION --origin $env:ORIGIN --channel $env:CHANNEL --stage
+          if ($LASTEXITCODE) {exit 1}
+          node scripts/check_bridge.mjs
+          if ($LASTEXITCODE) {exit 1}
+          node scripts/check_updater.mjs
+          if ($LASTEXITCODE) {exit 1}
+          node studio/tests/check_network_ui.mjs
+          if ($LASTEXITCODE) {exit 1}
+          foreach ($test in Get-ChildItem studio/tests/check*.py) {
+            python $test.FullName
+            if ($LASTEXITCODE) {exit 1}
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-awaiting-signature
+          path: |
+            dist/*.exe
+            dist/*.sha256
+          if-no-files-found: error
