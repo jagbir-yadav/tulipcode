@@ -18,15 +18,15 @@
    const button=row.querySelector('button')
    ui.info().then(info=>{
      const label=info.channel==='stable'?'Stable':'Beta'
-     status.textContent=label+' · '+info.version+(info.configured?'':' · Local preview')
+     status.textContent=label+' Â· '+info.version+(info.configured?'':' Â· Local preview')
      button.disabled=!info.configured
      if(!info.configured)button.title='No release signing key configured'
      button.onclick=async()=>{
-       status.textContent='Checking for updates…'
+       status.textContent='Checking for updatesâ€¦'
        button.disabled=true
        try{
          const result=await ui.check()
-         status.textContent=label+' · '+(result.status==='ready'?'Update ready':result.status==='up-to-date'?'Up to date':'No release available')
+         status.textContent=label+' Â· '+(result.status==='ready'?'Update ready':result.status==='up-to-date'?'Up to date':'No release available')
        }catch{status.textContent='Update service unavailable'}
        finally{button.disabled=false}
      }
@@ -34,65 +34,87 @@
  }
  new MutationObserver(settings).observe(document.body,{subtree:true,childList:true})
  settings()
- window.tulipPersonas=async function({apply,local}){
-   if(document.querySelector('.tc-library'))return
-   const modal=el('dialog','tc-library'), heading=el('header',''), close=el('button','tc-dismiss','×')
-   modal.setAttribute('aria-label','DOOM persona library')
-   close.setAttribute('aria-label','Close library')
-   const status=el('span','tc-sync','Syncing…')
-   status.setAttribute('role','status')
-   heading.append(el('strong','','DOOM'),el('span','','Persona library'),status,close)
-   const body=el('div','tc-library-body'),list=el('nav',''),detail=el('section','')
-   list.setAttribute('aria-label','Personas')
-   body.append(list,detail)
-   const footer=el('footer',''),custom=el('button','','Local editor'),save=el('button','tc-apply','Apply & enable')
-   const message=el('span','','')
-   message.setAttribute('role','alert')
-   footer.append(custom,message,save)
-   modal.append(heading,body,footer)
-   document.body.append(modal)
-   modal.onclose=()=>modal.remove()
-   close.onclick=()=>modal.close()
-   custom.onclick=()=>{modal.close();local()}
-   modal.showModal()
-   let selected,busy=false
-   save.disabled=true
-   modal.oncancel=e=>{if(busy)e.preventDefault()}
-   save.onclick=async()=>{
-     if(!selected||busy)return
-     busy=true
-     save.disabled=custom.disabled=close.disabled=true
-     message.textContent='Applying…'
+ let loading=false,notice,timer
+ function announce(text,persist=false){
+   clearTimeout(timer)
+   notice?.remove()
+   notice=el('div','tc-preset-status',text)
+   notice.setAttribute('role','status')
+   document.body.append(notice)
+   if(!persist)timer=setTimeout(()=>notice.remove(),4500)
+ }
+ const pref='tulip.doom.source',draft='tulip.doom.local',last='tulip.doom.approved'
+ const localMode=()=>localStorage.getItem(pref)==='local'
+ const published=data=>data.source==='Live'&&data.items.find(item=>item.id===data.defaultId)
+ window.tulipPersonas=async function({apply,quick=false,active=false}){
+   if(loading||document.querySelector('.tc-editor[open]'))return
+   if(quick){
+     loading=true
      try{
-       await apply(selected.content)
-       modal.close()
-     }catch{
-       message.textContent='Could not confirm activation. Check the local editor.'
-     }finally{busy=false;save.disabled=custom.disabled=close.disabled=false}
-   }
-   try{
-     const data=await ui.catalog()
-     if(!modal.open)return
-     status.textContent=data.source+(data.revision?' · r'+data.revision:'')
-     if(!data.items.length)detail.textContent='No published personas. You can still use the local editor.'
-     for(const p of data.items){
-       const b=el('button','')
-       const art=el(p.art?'img':'span','tc-persona-art',p.art?'':p.name[0])
-       if(p.art){art.src=p.art;art.alt=''}
-       b.append(art,el('span','',p.name))
-       b.onclick=()=>{
-         if(busy)return
-         selected=p
-         for(const item of list.children)item.setAttribute('aria-pressed',String(item===b))
-         detail.replaceChildren(el('small','',(p.featured?'FEATURED   /   ':'')+'VERSION '+p.version),
-           el('h2','',p.name),el('p','',p.summary),el('pre','',p.content),
-           el('p','tc-advisory','Applying replaces your current DOOM instructions and enables them in place of workspace guidance. Save any custom instructions first. Future revisions require your approval.'))
-         detail.scrollTop=0
-         save.disabled=false
+       if(localMode()){
+         const text=localStorage.getItem(draft)
+         if(!text?.trim())return announce('Use the pencil to write your local persona.')
+         await apply(text)
+         return announce('DOOM enabled · My persona')
        }
-       list.append(b)
-       if(!selected)b.click()
-     }
-   }catch{status.textContent='Offline';detail.textContent='Library unavailable. Open the local editor to continue.'}
+       announce('DOOM · Checking for updates…',true)
+       const data=await ui.catalog()
+       const p=published(data)
+       if(data.source!=='Live')return announce('Offline. Reconnect or choose My persona with the pencil.')
+       if(!p)return announce('No online persona yet. Use the pencil to write your own.')
+       const ref=JSON.stringify([p.id,p.version])
+       const previous=localStorage.getItem(last)
+       if(previous&&previous!==ref&&!confirm('Enable the revised '+p.name+' instructions? They replace workspace guidance while DOOM is on.'))return announce('DOOM remains off.')
+       const content=await ui.select(p.id,p.version)
+       if(!content)throw Error('Missing persona')
+       await apply(content)
+       localStorage.setItem(last,ref)
+       announce('DOOM enabled · '+p.name)
+     }catch{announce('Could not confirm activation. Check the connection and try again.')}
+     finally{loading=false}
+     return
+   }
+   const modal=el('dialog','tc-editor')
+   modal.setAttribute('aria-label','DOOM settings')
+   const header=el('header',''),close=el('button','tc-dismiss','×')
+   close.setAttribute('aria-label','Close settings')
+   header.append(el('h2','','DOOM'),close)
+   const group=el('div','tc-switch'),online=el('button','','Online'),mine=el('button','','My persona')
+   group.append(online,mine)
+   const summary=el('section','tc-name','Checking for the published persona…')
+   const editor=el('textarea','tc-custom')
+   editor.value=localStorage.getItem(draft)||''
+   editor.placeholder='Write your own instructions…'
+   editor.setAttribute('aria-label','My persona')
+   editor.maxLength=12000
+   const note=el('p',''),save=el('button','tc-save','Save'),footer=el('footer','')
+   footer.append(save)
+   let local=localMode()
+   function render(){
+     editor.hidden=!local;summary.hidden=local
+     mine.setAttribute('aria-pressed',String(local))
+     online.setAttribute('aria-pressed',String(!local))
+     save.disabled=local&&!editor.value.trim()
+     note.textContent=(local?'Saved on this device only.':'The publisher’s instructions replace workspace guidance while DOOM is on.')+(active?' Turn DOOM off and on to apply changes.':'')
+   }
+   close.onclick=()=>modal.close()
+   online.onclick=()=>{local=false;render()}
+   mine.onclick=()=>{local=true;render();editor.focus()}
+   editor.oninput=render
+   save.onclick=()=>{
+     try{
+       if(local)localStorage.setItem(draft,editor.value)
+       localStorage.setItem(pref,local?'local':'online')
+       modal.close()
+       announce(active?'Saved. Turn DOOM off and on to apply.':'Saved. Click DOOM to activate.')
+     }catch{note.textContent='Could not save on this device.'}
+   }
+   modal.onclose=()=>modal.remove()
+   modal.append(header,group,summary,editor,note,footer)
+   document.body.append(modal);render();modal.showModal()
+   try{
+     const data=await ui.catalog(),p=published(data)
+     summary.textContent=p?p.name:data.source==='Live'?'No persona published':'Offline'
+   }catch{summary.textContent='Offline'}
  }
 })()

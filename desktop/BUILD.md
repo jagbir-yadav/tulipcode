@@ -1,6 +1,6 @@
 # Build tulipcode on Windows
 
-Windows x64 coding workspace built on a pinned OpenCode / Arcode runtime. Includes the desktop UI, visual effects, persona picker, local presets, offline starter library, release verifier and installer build tools. This repository contains client code only.
+Windows x64 coding workspace built on a pinned OpenCode / Arcode runtime. Includes the desktop UI, visual effects, persona picker, local presets, release verifier and installer build tools. This repository contains client code only.
 
 ## Build
 
@@ -14,11 +14,11 @@ Run TULIPCODE/tulipcode.exe or use the installer in dist. Use --stage only when 
 
 ## DOOM
 
-Click DOOM to review and enable a persona. Use the pencil to change it or open the local editor. Enabling a persona replaces the active DOOM instructions. Review before applying and keep tool permissions enabled. A local build checks the public catalog endpoint at http://127.0.0.1:47321/api/v1/personas and falls back to a cached catalog or bundled presets. No external account is needed to open the library. Model availability depends on the provider.
+Click DOOM to activate the live default. The pencil switches between Online and My persona. Applying a preset replaces workspace guidance with instructions from the publisher. Use trusted publishers and keep tool permissions enabled. The custom editor starts blank. The local preview uses the loopback catalog and My persona can work offline. Published instructions are public data even when the picker omits their text.
 
 ## Release builds
 
-Use --origin https://your-host.example --public-key release.pub --version 1.0.1 --channel beta or stable with the build command. The public key is an Ed25519 PEM. A local preview has no automatic update feed. A release build checks signed metadata and verifies the downloaded installer digest. Keep all private signing credentials outside the repository. Windows publisher signing is separate and optional for direct downloads. Windows may warn or block an unsigned installer.
+Use --origin https://your-host.example --public-key release.pub --version 1.0.4 --channel beta or stable with the build command. The public key is an Ed25519 PEM. A local preview has no automatic update feed. A release build checks signed metadata and verifies the downloaded installer digest. Keep all private signing credentials outside the repository. Windows publisher signing is separate and optional for direct downloads. Windows may warn or block an unsigned installer.
 
 The manual Windows workflow uses repository variables TULIP_RUNTIME_URL, TULIP_ORIGIN and TULIP_RELEASE_PUBLIC_KEY. It creates a build for review. It does not publish releases.
 

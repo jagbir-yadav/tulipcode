@@ -1,5 +1,5 @@
 """Build only from the verified upstream Windows release. Keep editor state out."""
-import os, re, subprocess, json, zipfile, sys, shutil, tempfile, hashlib, argparse
+import time, os, re, subprocess, json, zipfile, sys, shutil, tempfile, hashlib, argparse
 from urllib.parse import urlparse
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -35,13 +35,12 @@ with tempfile.TemporaryDirectory(dir=build) as folder:
     with zipfile.ZipFile(args.archive) as z:
         for item in z.infolist():
             if item.filename.removeprefix('./').split('/')[0] in ('desktop-pkg','freebuff','deps','electron'):
-                z.extract(item,app)
+                rel=item.filename.removeprefix('./')
+                original=rel.startswith('desktop-pkg/') and not rel.startswith('desktop-pkg/node_modules/')
+                z.extract(item,app if original else dest)
     if digest(app/'desktop-pkg/resources/opencode-cli.exe')!=lock['engineSha256']:raise SystemExit('Engine checksum mismatch')
     for name in ['LICENSE','THIRD_PARTY_NOTICES.md']:shutil.copyfile(root/'engine'/name,repo/name)
-    dest.mkdir()
-    for name in ['deps','electron','freebuff']:(app/name).rename(dest/name)
-    shutil.copytree(app/'desktop-pkg',dest/'desktop-pkg',ignore=shutil.ignore_patterns('node_modules'))
-    (app/'desktop-pkg/node_modules').rename(dest/'desktop-pkg/node_modules')
+    shutil.copytree(app/'desktop-pkg',dest/'desktop-pkg',dirs_exist_ok=True)
     env=dict(os.environ,TULIP_UPSTREAM=str(repo),TULIP_OUTPUT=str(dest),TULIP_BUILD_CONFIG=json.dumps(config))
     subprocess.run([sys.executable,root/'brand.py'],env=env,check=True,cwd=root)
     shutil.copyfile(root/'LICENSE',dest/'TULIPCODE-LICENSE.txt')
@@ -53,7 +52,14 @@ with tempfile.TemporaryDirectory(dir=build) as folder:
     if not args.skip_installer:
         iscc=os.environ.get('ISCC') or shutil.which('ISCC.exe') or r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
         name='tulipcode-Setup-'+args.version+'-'+(args.channel if key else 'local')+'-win-x64'
-        subprocess.run([iscc,'/Qp','/DStaging='+str(dest),'/DReleaseVersion='+args.version,'/DOutputName='+name,root/'installer/tulipcode.iss'],check=True)
+        # Windows may hold a newly extracted dependency open during scanning.
+        for attempt in range(3):
+            try:
+                subprocess.run([iscc,'/Qp','/DStaging='+str(dest),'/DReleaseVersion='+args.version,'/DOutputName='+name,root/'installer/tulipcode.iss'],check=True)
+                break
+            except subprocess.CalledProcessError:
+                if attempt==2:raise
+                time.sleep(8)
         installer=root/'dist'/(name+'.exe')
         installer.with_suffix('.sha256').write_text(digest(installer)+'  '+installer.name+'\n',encoding='utf8')
         print('Built',installer)

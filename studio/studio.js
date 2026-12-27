@@ -187,7 +187,8 @@
   for(const label of document.querySelectorAll('button.oc-autojb-main:not([data-doom]) > .whitespace-nowrap')){
    const button=label.parentElement
    button.dataset.doom=''
-   button.setAttribute('aria-label','DOOM · Toggle Auto JB project instructions')
+   button.setAttribute('aria-label','DOOM · Toggle published project instructions')
+   button.title='DOOM · Enable or disable the published default. Enabling replaces current instructions and overrides workspace guidance.'
    label.textContent='DOOM'
   }
   const b=one('[data-slot=wordmark-box]')

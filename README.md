@@ -15,9 +15,11 @@
 
 ![The DOOM control in its inactive and active states](desktop/gallery/controls.png)
 
-Click **DOOM** in the composer to review a task preset or use the pencil to edit your own. **Apply & enable** replaces the current instructions and plays the masked guardian sequence. Green fractures trace the edges of the workspace as the agent works. Click DOOM again to switch off. Choose Classic in Appearance for quieter output.
+Click **DOOM** to fetch and activate the live default. This replaces the current instructions and overrides workspace guidance. Only enable it if you trust the publisher. Changed defaults require confirmation. Click DOOM again to switch off.
 
-The picker can use cached or bundled instructions offline. Model access, costs, limits and content policies depend on the selected provider.
+Use the pencil to choose **Online** or **My persona**. Online displays the published name. My persona keeps your own editable text on your device. Click Save, then turn DOOM on. Online instructions reach your device even though the editor omits their text. Version 1.0.4 supports online instructions up to 500,000 characters. Long instructions consume model context and may exceed your provider’s input limit.
+
+My persona works without the publishing service. Model access, costs, limits and content policies depend on the selected provider.
 
 <details>
 <summary>View the activation sequence</summary>

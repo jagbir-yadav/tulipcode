@@ -2,6 +2,25 @@ import {readFile,writeFile,rename,mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
 import {validateRelease} from './release.mjs'
 
+// Keep full presets out of the picker. A session is per renderer and is
+// invalidated on refresh. This is a UI boundary, not client-side secrecy.
+export function pickerSession(){
+  let choices=new Map()
+  return {
+    preview({items,revision,source,defaultId}){
+      choices=new Map(items.map(p=>[p.id,p]))
+      return {source,revision,defaultId,items:items.map(({id,name,summary,version,art,featured})=>
+        ({id,name,summary,version,art,featured}))}
+    },
+    select(id,version){
+      const item=choices.get(id)
+      if(!item||item.version!==version)throw Error('Reopen the library to refresh this preset.')
+      choices.clear()
+      return item.content
+    }
+  }
+}
+
 export async function getJson(url,limit=2000000){
   const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(6000),cache:'no-store',credentials:'omit'})
   if(!res.ok)throw Error('HTTP '+res.status)
@@ -17,7 +36,7 @@ function clean(data){
   if(!Number.isSafeInteger(data?.revision)||!Array.isArray(data.items)||data.items.length>50)throw Error('Invalid catalog')
   const valid=(s,n)=>typeof s==='string'&&s.length<=n&&s.trim().length>0
   for(const p of data.items){
-    if(!valid(p.id,40)||!valid(p.name,48)||!valid(p.summary,140)||!valid(p.content,12000)||!Number.isSafeInteger(p.version)||p.version<1||
+    if(!valid(p.id,40)||!valid(p.name,48)||!valid(p.summary,140)||!valid(p.content,500000)||!Number.isSafeInteger(p.version)||p.version<1||
        p.art&&(!valid(p.art,100000)||!/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(p.art)))throw Error('Invalid persona')
   }
   return data
@@ -34,9 +53,9 @@ export function connect({origin,key,folder,seeds,channel='stable',request=getJso
       if(data.origin===origin)cached=clean(data)
     }catch{}
     try{
-      const {items,revision}=clean(await request(origin+'/api/v1/personas'))
+      const {items,revision,defaultId}=clean(await request(origin+'/api/v1/personas'))
       if(cached&&revision<cached.revision)throw Error('Outdated catalog')
-      const current={origin,items,revision,synced:Date.now()}
+      const current={origin,items,revision,defaultId,synced:Date.now()}
       try{
         await mkdir(folder,{recursive:true})
         const tmp=file+'.'+process.pid+'.tmp'

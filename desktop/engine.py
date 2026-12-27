@@ -31,9 +31,10 @@ def integrate(pkg):
 async function wn(){try{return await tulipCloud.release()}catch{return}}
 """+code[end:]
         code=replace_once(code,'N.join(ce.tmpdir(),`arcode-update`)','N.join(v.getPath(`userData`),`updates`)')
-        code=replace_once(code,'let n=[`/SILENT`,`/SUPPRESSMSGBOXES`,`/CLOSEAPPLICATIONS`,`/FORCECLOSEAPPLICATIONS`]','''if(!(await En(e.installerPath,e.meta.sha256)))return {ok:false,message:"Installer integrity check failed"};let n=[`/TULIPUPDATE=1`,`/SILENT`,`/SUPPRESSMSGBOXES`,`/CLOSEAPPLICATIONS`]''')
+        code=replace_once(code,'let n=[`/SILENT`,`/SUPPRESSMSGBOXES`,`/CLOSEAPPLICATIONS`,`/FORCECLOSEAPPLICATIONS`]','''if(!(await En(e.installerPath,e.meta.sha256)))return {ok:false,message:"Installer integrity check failed"};let n=[`/TULIPUPDATE=1`,`/SILENT`,`/NOCLOSEAPPLICATIONS`]''')
         code=replace_once(code,'r=N.join(t,`arcode-Setup-${n}.exe`)','r=N.join(t,`tulipcode-Setup-${n}.exe`)')
         code=code.replace('startsWith(`arcode-Setup-`)','startsWith(`tulipcode-Setup-`)')
+        code=replace_once(code,'let i;try{i=pe(e.installerPath,n,','if(!n.some(arg=>arg.startsWith("/DIR=")))return t("Cannot update this location. Run the installer manually.");let i;try{i=pe(e.installerPath,n,')
         entry.write_text(code,'utf8')
     preload=pkg/'out/preload/index.cjs'
     text=preload.read_text('utf8')
@@ -42,14 +43,15 @@ async function wn(){try{return await tulipCloud.release()}catch{return}}
     drop,=(web/'assets').glob('dropzone-*.js')
     text=drop.read_text('utf8')
     if 'window.tulipPersonas' not in text:
-        hook="""n.$$click=()=>r()?p():openLibrary(),i.$$click=()=>openLibrary(),
+        hook="""n.$$click=()=>r()?p():openLibrary(true),i.$$click=()=>openLibrary(),
         """
-        bridge="""const openLibrary=()=>{
+        bridge="""const openLibrary=(quick=false)=>{
           const server=l()
-          if(!server?.http?.url||!window.tulipPersonas)return m()
+          if(!server?.http?.url||!window.tulipPersonas)return
           const apply=async content=>{
             if(l()?.http?.url!==server.http.url)throw Error('Workspace changed')
             const post=async(path,body)=>{
+              if(l()?.http?.url!==server.http.url)throw Error('Workspace changed')
               const response=await fetch(new URL('/_arcodeapp/abliterated'+path,server.http.url),
               {method:'POST',headers:{...u(server),'content-type':'application/json'},body,signal:AbortSignal.timeout(10000)})
               if(!response.ok)throw Error('Engine unavailable')
@@ -60,7 +62,7 @@ async function wn(){try{return await tulipCloud.release()}catch{return}}
             if(!result.ok||!result.enabled)throw Error('Not enabled')
             i(true);o(true)
           }
-          window.tulipPersonas({apply,local:m})
+          return window.tulipPersonas({apply,quick,active:r()})
         };"""
         text=replace_once(text,'return(()=>{var e=$l(),n=e.firstChild,i=n.nextSibling;return n.$$click=p,i.$$click=m,',
             bridge+'return(()=>{var e=$l(),n=e.firstChild,i=n.nextSibling;return '+hook)
