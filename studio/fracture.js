@@ -454,6 +454,14 @@
     current=null
     if(glyphs && texture && t===1)glyphs.getContext('2d').drawImage(texture,0,0,468,84)
   }
+  // Keep the last painted frame while the composer or response needs the GPU.
+  let busyUntil=0
+  function giveEditorPriority(){
+    if(current)busyUntil=performance.now()+360
+  }
+  document.addEventListener('beforeinput',giveEditorPriority,true)
+  document.addEventListener('scroll',giveEditorPriority,{capture:true,passive:true})
+  document.addEventListener('tc-output-active',giveEditorPriority)
   function flowing(){
     return t===1 && target && scene && !obscured && !reduced() && !document.hidden && document.hasFocus()
   }
@@ -461,7 +469,7 @@
     beatFrame=0
     if(!flowing()){pauseFlow();return}
     beatFrame=requestAnimationFrame(beat)
-    if(beatTime && now-beatTime<40)return
+    if(now<busyUntil || (beatTime && now-beatTime<40))return
     heartbeat+=beatTime?Math.min(90,now-beatTime)*.001:0
     beatTime=now
     const g=current.getContext('2d')
@@ -475,7 +483,7 @@
   }
   function startFlow(){
     if(!flowing()||current)return
-    const res=Math.min(1.25,devicePixelRatio||1,Math.sqrt(2000000/(scene.w*scene.h)))
+    const res=Math.min(1.25,devicePixelRatio||1,Math.sqrt(900000/(scene.w*scene.h)))
     current=surface(scene.w,scene.h,res)
     current.className='tc-current'
     layer.append(current)
@@ -560,7 +568,7 @@
   function measure(){
     const w=innerWidth, h=innerHeight
     if(!w||!h) return false
-    const dpr=Math.min(devicePixelRatio||1,Math.sqrt(8294400/(w*h)))
+    const dpr=Math.min(devicePixelRatio||1,Math.sqrt(3000000/(w*h)))
     screen.width=Math.round(w*dpr)
     screen.height=Math.round(h*dpr)
     screen.getContext('2d').scale(dpr,dpr)
@@ -581,6 +589,7 @@
     if((layoutDirty || !scene)&&!measure()) return
     const quiet=reduced()
     layer.classList.toggle('tc-session',!scene.mark && t===1)
+    layer.classList.toggle('tc-settled',t===1)
     const shock=glow(.16,.265,.66,t)
     const edge=glow(.15,.435,.97,t)
     layer.style.setProperty('--tc-blur',String((quiet?0:.13*smooth(.26,.72,t)+edge*.85).toFixed(3)))

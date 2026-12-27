@@ -304,8 +304,17 @@
     lastPane=p
   }
   let queued=false
-  new MutationObserver(()=>{
-    if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;scan()})}
+  const mounts='.oc-toolbar,.oc-theme-trigger,.oc-egress-pill-group,.oc-egress-body,.oc-egress-simple-grid,.oc-account-pill,.oc-version-pill,dialog.oc-appearance,[data-slot=titlebar-v2]'
+  function relevant(r){
+    if(r.target.parentElement?.closest('.oc-version-pill,.oc-egress-body'))return true
+    if(r.target.nodeType===1&&r.target.matches('.oc-version-pill,.oc-egress-body'))return true
+    for(const n of r.addedNodes)if(n.nodeType===1&&(n.matches(mounts)||n.querySelector(mounts)))return true
+    return false
+  }
+  new MutationObserver(records=>{
+    if(queued||(!(lastPane&&!lastPane.isConnected)&&!records.some(relevant)))return
+    queued=true
+    requestAnimationFrame(()=>{queued=false;scan()})
   }).observe(document.body,{childList:true,subtree:true,characterData:true})
   scan()
 })()

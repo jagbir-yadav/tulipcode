@@ -141,7 +141,7 @@
    light centred on the sun even when the transcript resizes. */
 @media (prefers-reduced-motion:no-preference) {
   :root[data-tc-replies=doomsday]:not([data-tc-quiet],[data-motion=reduce]) [data-slot=session-turn-assistant-content] [data-component=text-part] {
-    &:has([data-keep-copy-visible],[data-streaming]) {
+    &:has([data-streaming]) {
       &::after {animation:tc-inscription 15s ease-in-out infinite}
       & > [data-slot=text-part-body]::before {animation:tc-corona 9s ease-in-out infinite}
       & > [data-slot=text-part-body]::after {animation:tc-cinders 11s linear infinite}

@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     raw=markdown.text_content()
     shot('doomsday-reply')
     assert band()>=74
-    assert 'tc-corona' in animate()
+    assert 'tc-corona' not in animate(), 'Completed replies should be static'
     assert page.locator('.prompt').evaluate("el=>getComputedStyle(el,'::before').content")=='none'
     markdown.locator('pre').hover()
     page.locator('#copy').click()

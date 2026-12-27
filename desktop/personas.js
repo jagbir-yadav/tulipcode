@@ -32,7 +32,11 @@
      }
    })
  }
- new MutationObserver(settings).observe(document.body,{subtree:true,childList:true})
+ new MutationObserver(records=>{
+   for(const r of records)for(const n of r.addedNodes){
+     if(n.nodeType===1&&(n.matches('.tc-build')||n.querySelector('.tc-build')))return settings()
+   }
+ }).observe(document.body,{subtree:true,childList:true})
  settings()
  let loading=false,notice,timer
  function announce(text,persist=false){

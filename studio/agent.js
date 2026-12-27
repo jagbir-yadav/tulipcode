@@ -95,6 +95,7 @@
     if(!enabled())return
     const target=node.closest(stream)
     if(!target)return
+    if(!pending)document.dispatchEvent(new Event("tc-output-active"))
     pending=target
     if(!frame)frame=requestAnimationFrame(tick)
   }

@@ -148,7 +148,7 @@ with sync_playwright() as pw:
                 if frame==9:click()
                 step(1000/30)
                 if frame in keys:
-                    assert page.evaluate("document.querySelector('.tc-fracture canvas').width===3840")
+                    assert page.evaluate("document.querySelector('.tc-fracture canvas').width>=2200 && document.querySelector('.tc-fracture canvas').width<=2310")
                     snapshot('doom-'+keys[frame]+'-4k')
                 proc.stdin.write(page.screenshot(type='jpeg',quality=98))
                 if frame%30==0:print('UHD frame',frame,flush=True)

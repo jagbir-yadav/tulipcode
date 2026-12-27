@@ -202,7 +202,16 @@
   if(d&&!one('.tc-tabs',d))appearance(d)
  }
  let pending=false
- new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;scan()})}}).observe(document.body,{childList:true,subtree:true})
+ const mounts='button.oc-autojb-main,.oc-autojb-main > .whitespace-nowrap,[data-slot=wordmark-box],dialog.oc-appearance'
+ new MutationObserver(records=>{
+  if(pending)return
+  for(const r of records)for(const n of r.addedNodes){
+   if(n.nodeType!==1||!(n.matches(mounts)||n.querySelector(mounts)))continue
+   pending=true
+   requestAnimationFrame(()=>{pending=false;scan()})
+   return
+  }
+ }).observe(document.body,{childList:true,subtree:true})
  scan()
  let frame=0,x,y,hide
  addEventListener('pointermove',e=>{

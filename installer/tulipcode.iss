@@ -21,7 +21,10 @@ SetupLogging=yes
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
-Source: "{#Staging}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Isolate the CLI and version marker from the large dependency stream.
+Source: "{#Staging}\desktop-pkg\resources\opencode-cli.version"; DestDir: "{app}\desktop-pkg\resources"; Flags: ignoreversion nocompression
+Source: "{#Staging}\desktop-pkg\resources\opencode-cli.exe"; DestDir: "{app}\desktop-pkg\resources"; Flags: ignoreversion solidbreak
+Source: "{#Staging}\*"; DestDir: "{app}"; Excludes: "\desktop-pkg\resources\opencode-cli.version,\desktop-pkg\resources\opencode-cli.exe"; Flags: ignoreversion recursesubdirs createallsubdirs solidbreak
 [Icons]
 Name: "{autoprograms}\tulipcode"; Filename: "{app}\tulipcode.exe"
 Name: "{autodesktop}\tulipcode"; Filename: "{app}\tulipcode.exe"; Tasks: desktopicon
@@ -69,6 +72,17 @@ begin
     end;
   end;
   MsgBox('Tulipcode files are still in use or read-only. Close the app and retry. No files were changed.', mbError, MB_OK);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var Root: String;
+begin
+  Result := '';
+  Root := AddBackslash(ExpandConstant('{app}'));
+  if not Unlocked(Root+'electron\electron.exe') or
+     not Unlocked(Root+'desktop-pkg\resources\opencode-cli.exe') or
+     not Unlocked(Root+'tulipcode.exe') then
+    Result := 'Setup cannot replace the existing files. Save your work, quit tulipcode completely and retry. If needed, restart Windows and run setup before opening tulipcode.';
 end;
 
 function IsUpdate: Boolean;
