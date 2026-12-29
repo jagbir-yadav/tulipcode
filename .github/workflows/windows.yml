@@ -44,7 +44,15 @@ jobs:
           if ($LASTEXITCODE) {exit 1}
           node scripts/check_updater.mjs
           if ($LASTEXITCODE) {exit 1}
+          node scripts/check_picker.mjs
+          if ($LASTEXITCODE) {exit 1}
+          node scripts/check_team.mjs
+          if ($LASTEXITCODE) {exit 1}
           node studio/tests/check_network_ui.mjs
+          if ($LASTEXITCODE) {exit 1}
+          node studio/tests/check_reset_wiring.mjs
+          if ($LASTEXITCODE) {exit 1}
+          node studio/tests/check_toolbar_persona.mjs
           if ($LASTEXITCODE) {exit 1}
           foreach ($test in Get-ChildItem studio/tests/check*.py) {
             python $test.FullName

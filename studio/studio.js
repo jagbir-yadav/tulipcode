@@ -188,7 +188,7 @@
    const button=label.parentElement
    button.dataset.doom=''
    button.setAttribute('aria-label','DOOM · Toggle published project instructions')
-   button.title='DOOM · Enable or disable the published default. Enabling replaces current instructions and overrides workspace guidance.'
+   button.title='DOOM · Save and select the published agent. Turn off to switch to Build.'
    label.textContent='DOOM'
   }
   const b=one('[data-slot=wordmark-box]')

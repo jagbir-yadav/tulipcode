@@ -77,3 +77,30 @@ assert.equal(notices.at(-1).variant,'error')
 assert.deepEqual(requests,Array(3).fill(['/_arcodeapp/egress','GET']))
 console.log('PASS: read-only refresh, stale IP, auto vs SSH, direct, unverified, connected, busy, offline and limit actions')
 
+
+const nextReset=runInNewContext(usage.slice(usage.lastIndexOf('function tcNextUsageReset('))+';tcNextUsageReset')
+assert.equal(nextReset({budgets:[{resetsAt:9000}],go:{weekly:{resetsAt:3000},monthly:{resetsAt:40}}},1000),3000)
+assert.equal(nextReset({budgets:[{resetsAt:0},{resetsAt:Infinity}]},1000),undefined)
+assert.equal(nextReset(null,1000),undefined)
+let now=1000,reads=0,cleanupUsage
+const jobs=new Map()
+const init=usage.slice(usage.indexOf('function G(n){'),usage.indexOf('let l=()=>r.location.usage.limits'))
+const mount=runInNewContext(init+'};G',{
+ y:()=>({location:{usage:{invalidate(){},sync:async()=>{reads++},limits:()=>({budgets:[{resetsAt:3000}]})}}}),
+ t:()=>null,d:()=>[{},()=>{}],w:f=>f(),C:f=>cleanupUsage=f,tcNextUsageReset:nextReset,Date:{now:()=>now},
+ setTimeout:(f,ms)=>{jobs.set(f,ms);return f},clearTimeout:f=>jobs.delete(f)
+})
+mount({})
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(reads,1)
+const [job,delay]=[...jobs.entries()][0]
+assert.equal(delay,3500)
+now+=delay;job()
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(reads,2)
+assert.equal(jobs.size,0)
+now=1000;mount({})
+await new Promise(resolve=>setImmediate(resolve))
+cleanupUsage()
+assert.equal(jobs.size,0)
+console.log('PASS: usage refreshes once at the earliest provider reset and stops on close')

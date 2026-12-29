@@ -5,12 +5,19 @@ import {validateRelease} from './release.mjs'
 // Keep full presets out of the picker. A session is per renderer and is
 // invalidated on refresh. This is a UI boundary, not client-side secrecy.
 export function pickerSession(){
-  let choices=new Map()
+  let choices=new Map(),published
   return {
     preview({items,revision,source,defaultId}){
+      published=source==="Live"||source==="Offline copy"&&items.some(p=>p.id===defaultId&&p.team)?defaultId:null
       choices=new Map(items.map(p=>[p.id,p]))
-      return {source,revision,defaultId,items:items.map(({id,name,summary,version,art,featured})=>
-        ({id,name,summary,version,art,featured}))}
+      return {source,revision,defaultId,items:items.map(({id,name,summary,version,art,featured,team})=>
+        ({id,name,summary,version,art,featured,hasTeam:!!team}))}
+    },
+    takePublished(id,version){
+      const item=choices.get(id)
+      if(!item||id!==published||version!==item.version)throw Error('Refresh the published agent.')
+      choices.clear()
+      return item
     },
     select(id,version){
       const item=choices.get(id)
@@ -53,7 +60,14 @@ export function connect({origin,key,folder,seeds,channel='stable',request=getJso
       if(data.origin===origin)cached=clean(data)
     }catch{}
     try{
-      const {items,revision,defaultId}=clean(await request(origin+'/api/v1/personas'))
+      const url=origin+'/api/v1/personas'
+      let response
+      try{response=await request(url)}catch(error){
+        if(!['TimeoutError','TypeError'].includes(error.name)&&!/^HTTP (502|503|504)$/.test(error.message))throw error
+        await new Promise(resolve=>setTimeout(resolve,400))
+        response=await request(url)
+      }
+      const {items,revision,defaultId}=clean(response)
       if(cached&&revision<cached.revision)throw Error('Outdated catalog')
       const current={origin,items,revision,defaultId,synced:Date.now()}
       try{

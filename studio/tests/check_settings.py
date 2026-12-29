@@ -77,6 +77,12 @@ with sync_playwright() as pw:
     for w in [1280,720,390]:
         page.set_viewport_size(dict(width=w,height=800))
         page.goto('http://settings.test/')
+        usage=page.get_by_role('button',name='Check provider usage')
+        usage.click()
+        assert page.get_by_text('Open a session to check usage').is_visible()
+        page.evaluate("()=>{window.usageChecks=0;window.addEventListener('tulip:usage',e=>{e.preventDefault();usageChecks++})}")
+        usage.click()
+        assert page.evaluate("usageChecks===1&&checks===0")
         key=page.locator('button.tc-reactor')
         assert key.text_content()=='SHIELD' and 'Set up' in key.get_attribute('aria-label')
         assert page.evaluate("q('.oc-toolbar').getBoundingClientRect().height===0")

@@ -186,6 +186,36 @@ function tcResetLabel(at,now){
 """
 
 
+def usage_auto_refresh(src):
+    if 'function tcNextUsageReset(' in src:
+        return src
+    src=replace(src,'s=0,c=()=>{let e=++s;o({loading:!0,failed:!1}),r.location.usage.invalidate',"""s=0,resetTimer,
+    planReset=(info)=>{
+      clearTimeout(resetTimer)
+      const at=tcNextUsageReset(info,Date.now())
+      if(at===undefined)return
+      const wait=()=>{
+        const delay=at+1500-Date.now()
+        if(delay>0)resetTimer=setTimeout(wait,Math.min(delay,2147483647))
+        else c()
+      }
+      wait()
+    },c=()=>{clearTimeout(resetTimer);let e=++s;o({loading:!0,failed:!1}),r.location.usage.invalidate""")
+    src=replace(src,'e===s&&o({loading:!1,failed:!1})','if(e===s){o({loading:!1,failed:!1});planReset(r.location.usage.limits(n.location))}')
+    src=replace(src,'w(c),C(()=>s++);','w(c),C(()=>{s++;clearTimeout(resetTimer)});')
+    return src+"""
+function tcNextUsageReset(info,now){
+  const rows=[...(info?.budgets??[]),...Object.values(info?.go??{})]
+  let next
+  for(const row of rows){
+    const at=row?.resetsAt
+    if(Number.isFinite(at)&&at>now&&at<=8640000000000000&&(next===undefined||at<next))next=at
+  }
+  return next
+}
+"""
+
+
 def patch_ui(assets):
     chunks = json.loads((STUDIO.parent/'engine/lock.json').read_text('utf8'))['chunks']
     edits = {}
@@ -202,6 +232,8 @@ def patch_ui(assets):
         src = edits[path] if path in edits else path.read_text('utf8')
         if not src.startswith(usage_mark):
             edits[path] = usage_mark + '\n' + transform(src)
+    usage=assets/chunks['usage']
+    edits[usage]=usage_auto_refresh(edits.get(usage) or usage.read_text('utf8'))
     # Expose non-sensitive state to the toolbar without parsing the masked IP
     # or replacing either of the native Solid click handlers.
     path = assets / chunks['main']

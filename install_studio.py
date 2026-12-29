@@ -76,7 +76,7 @@ def install():
                         '-vf', 'scale=128:128:flags=lanczos', '-pix_fmt', 'rgba',
                         '-frames:v', '1', web / emblem], check=True)
     for name in ['qoder.svg', 'freebuff.png', 'tulipcode.png', 'studio.js', 'replies.css', 'eclipse.png',
-                 'fracture.js', 'fracture.css', 'agent.js', 'agent.css',
+                 'fracture.js', 'fracture.css', 'agent.js', 'agent.css', 'reset-toolbar.js',
                  'guardian.js', 'storm.png', 'activation.mp3']:
         shutil.copyfile(studio / name, web / name)
     for target, extension in [('tulip.css', 'css'), ('studio.js', 'js')]:
@@ -98,7 +98,9 @@ def install():
     if './guardian.js' not in markup:
         markup = markup.replace('<script defer src="./fracture.js',
                                 '<script defer src="./guardian.js"></script><script defer src="./fracture.js')
-    html.write_text(re.sub(r'(tulip\.css|studio\.js|replies\.css|agent\.css|agent\.js|guardian\.js|fracture\.js|fracture\.css)(?:\?v=\d+)?(?=")',
+    if './reset-toolbar.js' not in markup:
+        markup = markup.replace('</body>', '<script defer src="./reset-toolbar.js"></script></body>')
+    html.write_text(re.sub(r'(tulip\.css|studio\.js|replies\.css|agent\.css|agent\.js|guardian\.js|fracture\.js|fracture\.css|reset-toolbar\.js)(?:\?v=\d+)?(?=")',
                            r'\1?v=' + version, markup), 'utf8')
     integrate(pkg)
     print(f'Installed {len(targets)} PNGs and {len(win_sizes)} Windows icon sizes.')

@@ -8,6 +8,7 @@
     external:'M6 18 18 6M7 6h11v11',
     developer:'m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
     telegram:'M2 11 21 3l-4 18-6-5-4 3v-5l10-8-12 7Z',
+    usage:'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M8 15v-2m4 2V9m4 6v-4',
     gear:'M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1.4 1.7v4.2l1.4 1.7-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1.4-1.7V9.9L3 8.2l2-3.5L7 5z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
     theme:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 3v18 M15 6v12 M18 9v6',
     about:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 11v5m0-9v.5',
@@ -204,7 +205,20 @@
       tools=make('div','tc-tools')
       tools.setAttribute('data-corvu-no-drag','')
       trigger.before(tools)
-      tools.append(trigger)
+      const usage=make('button','tc-usage-check',svg('usage'))
+      const hint=make('span','tc-readout')
+      hint.setAttribute('role','status')
+      name(usage,'Check provider usage')
+      let hide
+      usage.onclick=()=>{
+        clearTimeout(hide)
+        hint.textContent=''
+        if(window.dispatchEvent(new Event('tulip:usage',{cancelable:true}))){
+          hint.textContent='Open a session to check usage'
+          hide=setTimeout(()=>{hint.textContent=''},2400)
+        }
+      }
+      tools.append(hint,usage,trigger)
     }
     const header=find('[data-slot=titlebar-v2]')
     const account=header&&find('.oc-account-pill',header)
