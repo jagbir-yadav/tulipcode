@@ -46,7 +46,7 @@ Tulipcode 1.0.6 adds a separate toolbar below the chat with two controls: **Rese
 
 Reset limit runs three steps:
 
-1. **Rotates the network identity.** Tulipcode drives Cloudflare WARP (`warp-cli`) to rotate the tunnel keys on the current registration, or to renew the registration when the exit address does not change, and confirms the new address through Cloudflare’s trace endpoint. Previously used addresses are remembered so a rotation does not return to the same identity.
+1. **Rotates the network identity.** Tulipcode drives Cloudflare WARP (`warp-cli`) to rotate the tunnel keys on the current registration, or to renew the registration when the exit address does not change, and confirms through Cloudflare’s trace endpoint that the new exit address is different and is routed through WARP. The rotation is accepted only when the address actually changes.
 2. **Clears local limit state.** Provider limit notices and pending errors are removed from the local engine databases, stale service state files and temporary caches are cleared, and the blocked chat is marked successful instead of deleted. Conversations, window layout and settings are kept.
 3. **Restarts and continues.** Tulipcode relaunches and resumes the chats that hit the limit.
 
@@ -60,7 +60,7 @@ Reset limit changes the network identity a provider sees and clears local state.
 
 ### First launch
 
-On first launch the reset stack may ask for administrator consent once to add an outbound Windows Firewall rule (`tulipcode-LeakGuard-CLI`) that keeps the bundled engine on its loopback bridge, and to retire scheduled tasks left by older builds. It also adds `tulipcode` to the current user’s startup items. [SECURITY.md](SECURITY.md) lists the exact files and settings involved.
+On first launch the reset stack may ask for administrator consent once to add an outbound Windows Firewall rule (`tulipcode-LeakGuard-CLI`) that keeps the bundled engine on its loopback bridge, and to retire scheduled tasks left by older builds. It also adds `tulipcode` to the current user’s startup items. [SECURITY.md](SECURITY.md) documents the files and settings involved.
 
 ## Updates and platforms
 
